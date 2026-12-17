@@ -1,0 +1,37 @@
+# Secrets, runtime DB, logs, and user-specific settings
+data/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# MetaTrader 5 terminal binaries (>100 MB GitHub limit) & local MT5 install folder
+MT5 Desktop/
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node dependencies (compiled frontend/dist IS included for 1-click fresh PC setup)
+frontend/node_modules/
+*.tsbuildinfo
+
+# Android Studio / Gradle build artifacts (built Trade*.apk at root IS included)
+android/.gradle/
+android/.idea/
+android/local.properties
+android/build/
+android/app/build/
+android/*.iml
+*.jks
+*.keystore
+
+# OS / editor / temporary artifacts
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+scratch/
