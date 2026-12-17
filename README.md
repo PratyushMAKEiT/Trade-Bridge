@@ -4,8 +4,9 @@ Fast dual-instrument execution cockpit for **XAU/USD** and **BTC/USD** connected
 
 ## Fresh Install on a New Windows PC (1-Click Setup)
 
-1. Clone this repository on the new PC:
+1. Open Command Prompt (normal user folder, not `System32`) and clone onto your Desktop:
    ```bat
+   cd /d "%USERPROFILE%\Desktop"
    git clone https://github.com/PratyushMAKEiT/Trade-Bridge.git
    cd Trade-Bridge
    ```

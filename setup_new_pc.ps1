@@ -9,6 +9,33 @@ Write-Host "============================================================" -Foreg
 Write-Host "Install folder: $Root" -ForegroundColor DarkGray
 Write-Host ""
 
+# Guard against running from protected Windows folders (e.g. C:\Windows\System32\Trade-Bridge)
+$winDirNorm = ([IO.Path]::GetFullPath($env:WINDIR)).TrimEnd("\").ToLowerInvariant()
+$rootNorm = ([IO.Path]::GetFullPath($Root)).TrimEnd("\").ToLowerInvariant()
+$needsRelocate = ($rootNorm.StartsWith($winDirNorm + "\") -or $rootNorm -eq $winDirNorm)
+if (-not $needsRelocate) {
+    $probe = Join-Path $Root ".tb_write_probe"
+    try {
+        [IO.File]::WriteAllText($probe, "ok")
+        Remove-Item $probe -Force -ErrorAction SilentlyContinue
+    } catch {
+        $needsRelocate = $true
+    }
+}
+if ($needsRelocate) {
+    $desktopTarget = Join-Path ([Environment]::GetFolderPath("Desktop")) "Trade-Bridge"
+    Write-Host "WARNING: '$Root' is a protected/non-writable Windows folder!" -ForegroundColor Red
+    Write-Host "Copying Trade Bridge to Desktop: $desktopTarget ..." -ForegroundColor Yellow
+    if (-not (Test-Path $desktopTarget)) {
+        New-Item -ItemType Directory -Path $desktopTarget -Force | Out-Null
+        Copy-Item -Path (Join-Path $Root "*") -Destination $desktopTarget -Recurse -Force -Exclude ".venv"
+    }
+    $Root = $desktopTarget
+    Set-Location $Root
+    Write-Host "Switched install folder to: $Root" -ForegroundColor Green
+    Write-Host ""
+}
+
 function Find-PythonExe {
     $candidates = @()
     foreach ($cmdName in @("python", "python3")) {
@@ -75,6 +102,9 @@ $venvPyw = Join-Path $venvDir "Scripts\pythonw.exe"
 if (-not (Test-Path $venvPy)) {
     Write-Host "  Creating virtual environment (.venv)..." -ForegroundColor Cyan
     & $pyExe -m venv $venvDir
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $venvPy)) {
+        throw "Failed to create Python virtual environment in $venvDir. Make sure Trade-Bridge is placed on your Desktop (not in C:\Windows\System32)."
+    }
 }
 
 Write-Host "  Installing Python dependencies from requirements.txt..." -ForegroundColor Cyan
